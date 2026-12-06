@@ -22,7 +22,7 @@ export function olustur() {
   // Debriyaj: volanın yanında, krank hızıyla döner
   const debriyaj = new THREE.Group();
   const dGovde = new THREE.Group();
-  dGovde.position.set(1.62, 0.66, -0.48);
+  dGovde.position.set(1.62, 0.62, -0.48);
   dGovde.add(mesh(zSilindir(0.15, 0.05, 16), mat("#7a7f86", { metal: 0.5 })));
   dGovde.add(mesh(zSilindir(0.11, 0.03, 16), mat("#a05a35", { puruz: 0.8 }), [0, 0, -0.035])); // balata diski
   const ib = mesh(new THREE.BoxGeometry(0.1, 0.02, 0.06), serit, [0.1, 0, 0.0]);
