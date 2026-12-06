@@ -14,7 +14,19 @@ export const Giris: React.FC = () => {
   return (
     <AbsoluteFill style={{ pointerEvents: "none", alignItems: "center", justifyContent: "center" }}>
       {frame < 180 && (
-        <div style={{ textAlign: "center", opacity: girisO, transform: `scale(${olcek})` }}>
+        <div
+          style={{
+            position: "absolute",
+            top: 90,
+            textAlign: "center",
+            opacity: girisO,
+            transform: `scale(${olcek})`,
+            padding: "30px 64px 34px",
+            borderRadius: 28,
+            background: "rgba(252,244,226,.86)",
+            boxShadow: "0 18px 50px rgba(80,50,20,.18)",
+          }}
+        >
           <div
             style={{
               fontFamily: BASLIK_FONT,
