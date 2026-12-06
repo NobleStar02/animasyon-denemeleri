@@ -165,14 +165,14 @@ export function olustur() {
   parca("Ön tampon", "Siyah plastik alt kısımlı ön tampon; hava girişi ızgarasını ve çarpma emilimini sağlar.", 51, [1.2, 0, 0], (n, m) => {
     const p = m(RENK.plastik);
     n.add(kutu(0.14, 0.3, 1.8, 2.17, 0.4, 0, p));
-    n.add(kutu(0.1, 0.1, 1.76, 2.2, 0.59, 0, m(RENK.govde)));
+    n.add(kutu(0.1, 0.1, 1.76, 2.19, 0.59, 0, m(RENK.govde)));
     n.add(kutu(0.04, 0.16, 1.0, 2.22, 0.72, 0, p)); // ızgara
     for (const sg of yanlar) n.add(kutu(0.05, 0.1, 0.3, 2.215, 0.38, sg * 0.55, m("#1a1c1f")));
   });
 
   parca("Arka tampon", "Arka tampon alt kısmı siyah plastiktir; küçük park çarpmalarını karşılar.", 52, [-1.2, 0, 0], (n, m) => {
     const p = m(RENK.plastik);
-    n.add(kutu(0.12, 0.34, 1.82, -2.19, 0.42, 0, p));
+    n.add(kutu(0.12, 0.34, 1.82, -2.18, 0.42, 0, p));
     n.add(kutu(0.04, 0.08, 1.0, -2.23, 0.5, 0, m("#1a1c1f")));
   });
 

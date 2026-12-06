@@ -74,7 +74,7 @@ const ses = sesKur();
 
 const durum = {
   t: 0, dt: 0, krankAci: Number(P.get("krank")) || 0, devir: 800, gaz: 0,
-  bolum: 0, bolumT: 0, rontgen: 0, vurgu: new Set(), montaj: 1, montajToplam: 65,
+  bolum: 0, bolumT: 0, rontgen: Number(P.get("rontgen")) || 0, vurgu: new Set(), montaj: 1, montajToplam: 65,
   hiz: P.has("hiz") ? Number(P.get("hiz")) : 1, // animasyon hızı çarpanı (0 = dondur)
   motorCalisiyor: true, ses, telefon, azHareket,
 };
