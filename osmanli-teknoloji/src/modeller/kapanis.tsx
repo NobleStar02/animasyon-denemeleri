@@ -7,7 +7,7 @@ const PARCACIKLAR = Array.from({ length: N }, (_, i) => ({
   z: (random(`kz${i}`) - 0.5) * 26,
   y0: random(`ky${i}`) * 14,
   hiz: 0.012 + random(`kh${i}`) * 0.02,
-  boy: 0.08 + random(`kb${i}`) * 0.12,
+  boy: 0.16 + random(`kb${i}`) * 0.2,
   faz: random(`kf${i}`) * 6.28,
 }));
 

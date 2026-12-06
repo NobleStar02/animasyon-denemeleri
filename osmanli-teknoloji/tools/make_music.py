@@ -251,7 +251,7 @@ def pad_bass(t0, t1, k):
 
 
 # ---- intro
-drone(0.0, ERA0 + 1.0, 0.5)
+drone(0.0, ERA0 + 1.0, 0.3)
 ney_phrase(1.0, 5.0, 4, 1, 0.8)
 crash_sig = crash()
 # ---- eras
@@ -261,7 +261,7 @@ for k in range(NERA):
     dry.add(t0, c, 0.0, 0.7)
     wet.add(t0, c, 0.0, 0.5)
     dry.add(t0, thump(1.2), 0.0, 0.8)
-    drone(t0 - 0.5 if k else t0, t1 + 0.5, 0.5)
+    drone(t0 - 0.5 if k else t0, t1 + 0.5, 0.3)
     # ney: two phrases per era (more active later)
     d = ney_phrase(t0 + 0.4, 7.4, int(rng.choice([4, 7, 0])), 1 if k < 4 else 2, 1.0)
     ney_phrase(t0 + 8.2, 7.6, d, 1 if k < 6 else 2, 1.0)
