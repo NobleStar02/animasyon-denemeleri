@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dizel Motor Nasıl Çalışır</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+<div id="sahne" aria-label="3D motor sahnesi"></div>
+
+<header class="ust">
+  <h1>Dizel Motor Nasıl Çalışır</h1>
+  <nav id="bolumler" class="sekmeler" aria-label="Bölümler"></nav>
+</header>
+
+<section id="panel" class="panel" aria-live="polite">
+  <p class="panel-no" id="panelNo"></p>
+  <h2 id="panelBaslik">Yükleniyor…</h2>
+  <p id="panelMetin">3D sahne hazırlanıyor.</p>
+  <p class="dene" id="panelDene" hidden></p>
+  <div id="bolumKontrolleri" class="bolum-kontrolleri"></div>
+</section>
+
+<footer class="alt">
+  <div class="grup">
+    <button id="onceki" type="button" aria-label="Önceki bölüm">‹ Önceki</button>
+    <button id="sonraki" type="button" class="ana" aria-label="Sonraki bölüm">Sonraki ›</button>
+  </div>
+  <div class="grup">
+    <button id="kameraBtn" type="button" aria-pressed="false">İzometrik</button>
+    <button id="sesBtn" type="button" aria-pressed="false">Sesi aç</button>
+  </div>
+</footer>
+
+<div id="ipucu" class="ipucu" role="tooltip" hidden><b></b><span></span></div>
+
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

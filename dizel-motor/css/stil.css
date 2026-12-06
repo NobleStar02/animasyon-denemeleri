@@ -1,0 +1,103 @@
+/* VOICE: sakin, öğretici bir atölye; kısa cümleler, net etiketler
+   IDEA: servis el kitabındaki kesit çizimi — araç ve motor bir atölye zemininde, parça parça
+   PICTURE: tam ekran 3D sahne; metin küçük bir kart, kontroller altta
+   COLOUR and TYPE: beton gri zemin, mürekkep siyahı, sinyal turuncusu aksan, hava mavisi; Barlow + Barlow Semi Condensed
+   LAYOUT: sahne tüm ekran; üstte bölüm sekmeleri, solda kart (telefonda altta), en altta kontrol çubuğu */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#e9e7e1, #1a1c1f);
+  --zemin: light-dark(#dcd9d1, #24272b);
+  --kart: light-dark(rgba(255, 255, 255, 0.9), rgba(34, 37, 41, 0.9));
+  --ink: light-dark(#1c2024, #ecebe7);
+  --soluk: light-dark(#5b6168, #a7abb0);
+  --cizgi: light-dark(rgba(28, 32, 36, 0.12), rgba(236, 235, 231, 0.14));
+  --aksan: #e4572e;
+  --hava: #2b7de9;
+  --odak: #2b7de9;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 "Barlow", system-ui, sans-serif;
+  overflow: hidden;
+}
+#sahne { position: fixed; inset: 0; }
+#sahne canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+.ust {
+  position: fixed; top: 0; left: 0; right: 0;
+  display: flex; align-items: center; gap: 18px;
+  padding: 12px max(2vw, 14px);
+  pointer-events: none;
+}
+.ust h1 {
+  margin: 0; font: 700 22px/1.1 "Barlow Semi Condensed", sans-serif;
+  white-space: nowrap;
+}
+.sekmeler {
+  display: flex; gap: 6px; overflow-x: auto; pointer-events: auto;
+  scrollbar-width: none; padding: 2px;
+}
+.sekmeler button {
+  flex: none; min-height: 40px; padding: 6px 12px; border-radius: 999px;
+  border: 1px solid var(--cizgi); background: var(--kart); color: var(--ink);
+  font: 500 14px "Barlow", sans-serif; cursor: pointer;
+}
+.sekmeler button[aria-current="step"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+.panel {
+  position: fixed; left: max(2vw, 14px); top: 76px; width: min(380px, 34vw);
+  max-height: calc(100vh - 170px); overflow: auto;
+  padding: 18px 20px; border-radius: 14px;
+  background: var(--kart); border: 1px solid var(--cizgi);
+  backdrop-filter: blur(8px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+.panel-no { margin: 0; color: var(--aksan); font: 600 14px "Barlow", sans-serif; }
+.panel h2 { margin: 2px 0 8px; font: 700 32px/1.05 "Barlow Semi Condensed", sans-serif; text-wrap: balance; }
+.panel p { margin: 0 0 10px; }
+.dene { padding: 10px 12px; border-left: 3px solid var(--aksan); background: light-dark(rgba(228, 87, 46, 0.07), rgba(228, 87, 46, 0.12)); border-radius: 0 8px 8px 0; font-size: 15px; }
+.bolum-kontrolleri { display: grid; gap: 10px; margin-top: 6px; }
+.bolum-kontrolleri label { display: grid; gap: 4px; font-size: 14px; color: var(--soluk); }
+.bolum-kontrolleri input[type="range"] { width: 100%; height: 44px; accent-color: var(--aksan); margin: 0; }
+.gosterge { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.gosterge div { padding: 8px; border-radius: 8px; background: light-dark(rgba(28, 32, 36, 0.05), rgba(255, 255, 255, 0.06)); }
+.gosterge b { display: block; font: 700 20px "Barlow Semi Condensed", sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gosterge span { font-size: 13px; color: var(--soluk); }
+
+.alt {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 12px max(2vw, 14px); pointer-events: none;
+}
+.alt .grup { display: flex; gap: 8px; pointer-events: auto; }
+button {
+  min-height: 44px; padding: 8px 16px; border-radius: 10px;
+  border: 1px solid var(--cizgi); background: var(--kart); color: var(--ink);
+  font: 600 15px "Barlow", sans-serif; cursor: pointer;
+}
+button.ana { background: var(--aksan); color: #fff; border-color: var(--aksan); }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+button:disabled { opacity: 0.45; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--odak); outline-offset: 2px; }
+
+.ipucu {
+  position: fixed; z-index: 5; max-width: 260px; padding: 8px 10px; border-radius: 8px;
+  background: var(--ink); color: var(--bg); font-size: 14px; pointer-events: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+.ipucu b { display: block; font-weight: 600; }
+
+@media (max-width: 700px) {
+  .ust { flex-direction: column; align-items: stretch; gap: 8px; padding-top: 10px; }
+  .ust h1 { font-size: 19px; }
+  .panel { top: auto; bottom: 74px; left: 10px; right: 10px; width: auto; max-height: 40vh; padding: 14px 16px; }
+  .panel h2 { font-size: 24px; }
+  .alt { flex-wrap: nowrap; gap: 6px; padding: 10px; }
+  .alt .grup { gap: 6px; }
+  .alt button { padding: 8px 10px; font-size: 14px; white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
