@@ -74,12 +74,13 @@ const ses = sesKur();
 
 const durum = {
   t: 0, dt: 0, krankAci: Number(P.get("krank")) || 0, devir: 800, gaz: 0,
-  bolum: 0, bolumT: 0, rontgen: Number(P.get("rontgen")) || 0, vurgu: new Set(), montaj: 1, montajToplam: 65,
+  bolum: 0, bolumT: 0, rontgen: Number(P.get("rontgen")) || 0, rontgenHedef: 0, vurgu: new Set(), montaj: 1, montajToplam: 65,
   hiz: P.has("hiz") ? Number(P.get("hiz")) : 1, // animasyon hızı çarpanı (0 = dondur)
   motorCalisiyor: true, ses, telefon, azHareket,
 };
 window.__durum = durum;
 window.__modeller = modeller;
+window.__kamera = kamera;
 
 let aktif = null;
 const arayuz = arayuzKur({
@@ -100,17 +101,25 @@ function bolumAc(no) {
   const b = BOLUMLER[no];
   if (!b || b === aktif) return;
   aktif?.cik?.(durum, modeller);
+  ses.sustur(); // önceki bölümün motor/turbo sesi susar
   aktif = b;
   durum.bolum = no;
   durum.bolumT = 0;
   durum.vurgu = new Set(b.vurgu);
   arayuz.bolumGoster(b);
+  // röntgen: bölümün hedef değerine yumuşakça yaklaşır (URL ?rontgen= önizleme için baskın)
+  durum.rontgenHedef = P.has("rontgen") ? Number(P.get("rontgen")) : (b.rontgen ?? 0);
   if (b.kamera) {
-    kamera.gecis(b.kamera.mod, 0.9);
-    kamera.git(b.kamera.hedef, b.kamera.uzaklik, 1.2, b.kamera.yon);
+    // telefonda panel alt yarıyı kapladığı için bölüm ayrı hedef/uzaklık verebilir
+    const k = telefon && b.kamera.tel ? { ...b.kamera, ...b.kamera.tel } : b.kamera;
+    // mod (fov) geçişi anında yapılır: aynı karede çağrılan git() yeni uçuşu başlatırken
+    // gecis()'in fov hedefini eziyordu (izometrikten 3D bölüme dönünce fov≈2'de kalıyordu).
+    kamera.gecis(k.mod, 0);
+    kamera.git(k.hedef, k.uzaklik, 1.2, k.yon);
     arayuz.kameraDurumu(kamera.mod);
   }
   gorunurlukUygula();
+  ofsetSayac = -1; // panel yüksekliği değişti: bir sonraki karede yeniden ölç
   b.gir?.(durum, modeller, arayuz.kontrolAlani, { kamera, ses });
   const u = new URL(location.href);
   u.searchParams.set("bolum", no);
@@ -162,6 +171,30 @@ function parcaBul() {
   return null;
 }
 
+// --- görüntü kaydırma: sahnenin ortası panelin kapatmadığı alana denk gelsin ---
+// Masaüstünde panel solda: görüntü sağa kayar. Telefonda panel altta: görüntü üst boş alana kayar.
+const panelEl = document.getElementById("panel");
+const ustEl = document.querySelector(".ust");
+let ofset = { x: 0, y: 0 };
+let ofsetSayac = 0;
+function ofsetHesapla() {
+  const w = kap.clientWidth, h = kap.clientHeight;
+  const p = panelEl.getBoundingClientRect();
+  if (!p.width) return (ofset = { x: 0, y: 0 });
+  if (p.width > w * 0.6) {
+    const ust = ustEl.getBoundingClientRect().bottom;
+    ofset = { x: 0, y: Math.round(h / 2 - (ust + p.top) / 2) };
+  } else {
+    ofset = { x: -Math.round(p.right / 2), y: 0 };
+  }
+}
+function ofsetUygula(kam) {
+  const w = kap.clientWidth, h = kap.clientHeight;
+  const v = kam.view;
+  if (v && v.enabled && v.fullWidth === w && v.fullHeight === h && v.offsetX === ofset.x && v.offsetY === ofset.y) return;
+  kam.setViewOffset(w, h, ofset.x, ofset.y, w, h);
+}
+
 // --- döngü ---
 const saat = new THREE.Clock();
 let ipucuSayac = 0;
@@ -173,6 +206,7 @@ function kare() {
   durum.devir = sinirla(durum.devir);
   if (durum.motorCalisiyor) durum.krankAci = (durum.krankAci + aciAdimi(durum.devir, dt, durum.hiz * (azHareket ? 0.25 : 1))) % 720;
 
+  durum.rontgen = azHareket ? durum.rontgenHedef : durum.rontgen + (durum.rontgenHedef - durum.rontgen) * Math.min(1, dt * 2.5);
   aktif?.guncelle?.(durum, modeller);
   for (const [ad, m] of Object.entries(modeller)) {
     if (!m.grup.visible) continue;
@@ -184,6 +218,13 @@ function kare() {
     }
   }
   kamera.guncelle(dt);
+  const kam = kamera.aktif();
+  // ortografik kamera hedefin 400 m gerisinde durur: sis o mesafeye göre kaydırılır (yoksa sahne tamamen sise gömülür)
+  const orto = kam.isOrthographicCamera;
+  scene.fog.near = orto ? 430 : 40;
+  scene.fog.far = orto ? 520 : 120;
+  if ((ofsetSayac = (ofsetSayac + 1) % 20) === 0) ofsetHesapla();
+  ofsetUygula(kam);
 
   if ((ipucuSayac = (ipucuSayac + 1) % 4) === 0 && fareXY) {
     const p = parcaBul();
