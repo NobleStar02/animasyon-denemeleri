@@ -48,6 +48,7 @@ export function kameraKur(renderer, dom, { azHareket = false } = {}) {
     const bas = durumAl();
     const tam = { ...bas, ...son };
     if (azHareket || sure <= 0) {
+      ucus = null;
       uygula(tam);
       bitince?.();
       return;
