@@ -112,9 +112,8 @@ function bolumAc(no) {
   if (b.kamera) {
     // telefonda panel alt yarıyı kapladığı için bölüm ayrı hedef/uzaklık verebilir
     const k = telefon && b.kamera.tel ? { ...b.kamera, ...b.kamera.tel } : b.kamera;
-    // mod (fov) geçişi anında yapılır: aynı karede çağrılan git() yeni uçuşu başlatırken
-    // gecis()'in fov hedefini eziyordu (izometrikten 3D bölüme dönünce fov≈2'de kalıyordu).
-    kamera.gecis(k.mod, 0);
+    // gecis() modu ayarlar; git() aynı uçuşta hedefi, uzaklığı ve moda uygun fov'u birlikte taşır
+    kamera.gecis(k.mod, 1.2);
     kamera.git(k.hedef, k.uzaklik, 1.2, k.yon);
     arayuz.kameraDurumu(kamera.mod);
   }

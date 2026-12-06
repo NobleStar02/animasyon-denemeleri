@@ -128,11 +128,18 @@ export function olustur() {
   parca("Kaput", "Kısa ve hafif eğimli kaput, enine yerleşik motoru örter ve alttan bakım için açılır.", 48, [0, 1.4, 0], (n, m) => {
     const g = m(RENK.govde);
     const e = Math.atan2(0.12, 0.97);
-    const h = kutu(1.0, 0.04, 1.72, 1.685, 0.96, 0, g);
+    const h = kutu(1.0, 0.04, 1.72, 1.685, 1.12, 0, g);
     h.rotation.z = -e;
     n.add(h);
+    // yükseltilmiş kaputun yan ve ön boşluklarını kapatan çamurluk üst sacları
     for (const sg of yanlar) {
-      const kn = kutu(0.9, 0.03, 0.05, 1.7, 0.985, sg * 0.4, m(RENK.govdeKoyu));
+      const yan = kutu(1.0, 0.2, 0.03, 1.685, 1.02, sg * 0.845, g);
+      yan.rotation.z = -e;
+      n.add(yan);
+    }
+    n.add(kutu(0.03, 0.2, 1.7, 2.17, 0.97, 0, g));
+    for (const sg of yanlar) {
+      const kn = kutu(0.9, 0.03, 0.05, 1.7, 1.145, sg * 0.4, m(RENK.govdeKoyu));
       kn.rotation.z = -e;
       n.add(kn);
     }

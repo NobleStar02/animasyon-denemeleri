@@ -40,13 +40,20 @@ function seyrek(durum, fn) {
   fn();
 }
 
+// Grupların özgün x konumu (ör. motor grubu x=1.62'de kurulur); bölüm 6 bunun üstüne ofset ekler.
+const asilX = new WeakMap();
+function grupX(grup, ofset) {
+  if (!asilX.has(grup)) asilX.set(grup, grup.position.x);
+  grup.position.x = asilX.get(grup) + ofset;
+}
+
 /** Her bölümün çıkışında: durumu ve grup konumlarını varsayılana döndür. */
 function sifirla(durum, modeller) {
   oturumKapat();
   Object.assign(durum, { gaz: 0, hiz: 1, devir: 800, motorCalisiyor: true, montaj: 1 });
   durum.vurgu = new Set();
   modeller.arac?.ilerle?.(0);
-  for (const m of Object.values(modeller)) if (m?.grup) m.grup.position.x = 0;
+  for (const [ad, m] of Object.entries(modeller)) if (m?.grup && ad !== "arac") grupX(m.grup, 0);
 }
 
 const temel = (b) => ({
@@ -68,7 +75,7 @@ const giris = temel({
   metin:
     "Bu sayfada bir aracın 1.5 litrelik turbo dizel motorunu parça parça keşfedeceksin: yakıtın yolu, dört zaman, dört silindirin uyumu, turbo ve gücün tekerleğe gidişi. Dizelin benzinliden temel farkı şu: ateşleme bujisi yok. Hava çok sıkıştırılınca ısınır, içine püskürtülen yakıt da bu sıcak havada kendiliğinden tutuşur.",
   dene: "Aracı fareyle (telefonda parmağınla) döndür, tekerlekle yakınlaş; sonra “Sonraki”ye bas.",
-  kamera: { mod: "3d", hedef: [0.1, 0.85, 0], uzaklik: 7.6, yon: [1, 0.42, 0.85], tel: { hedef: [0, 0.9, 0], uzaklik: 11.5 } },
+  kamera: { mod: "3d", hedef: [0.1, 0.85, 0], uzaklik: 7.6, yon: [1, 0.42, 0.85], tel: { hedef: [0, 0.9, 0], uzaklik: 16 } },
 });
 
 const MONTAJ_SURE = 9;
@@ -81,7 +88,7 @@ const montaj = temel({
   dene: "Sesi açıp “Tekrar oynat”a bas: her parça yerine oturduğunda bir “klak” duyarsın.",
   rontgen: 0.85,
   kontroller: ["tekrar"],
-  kamera: { mod: "izometrik", hedef: [0.2, 1.2, 0], uzaklik: 10.5, tel: { uzaklik: 15 } },
+  kamera: { mod: "izometrik", hedef: [0.2, 1.2, 0], uzaklik: 10.5, tel: { uzaklik: 19 } },
   gir(durum, modeller, alan, { ses } = {}) {
     oturumAc({ ses });
     durum.montaj = 0;
@@ -124,7 +131,7 @@ const yakit = temel({
   dene: "Akan noktaları depodan enjektörlere kadar izle; sonra pompaların üzerine gelip basınçlarını oku.",
   rontgen: 0.9,
   vurgu: ["Yakıt deposu", "Alçak basınç pompası", "Yakıt filtresi", "Yüksek basınç pompası", "Ortak hat (common rail)", "Enjektör 1", "Enjektör 2", "Enjektör 3", "Enjektör 4", "Yakıt hatları"],
-  kamera: { mod: "3d", hedef: [0.45, 0.55, 0], uzaklik: 6.4, yon: [0.55, 0.75, 1], tel: { uzaklik: 10.5 } },
+  kamera: { mod: "3d", hedef: [0.45, 0.55, 0], uzaklik: 6.4, yon: [0.55, 0.75, 1], tel: { uzaklik: 15 } },
 });
 
 const dortZaman = temel({
@@ -136,7 +143,7 @@ const dortZaman = temel({
   dene: "“Sıkıştırma”ya bas, hızı düşük tut ve sıcaklığın tırmanışını izle; hızı sıfıra çekip tutuşma anında dur.",
   gorunur: ["kesit"],
   kontroller: ["hiz", "evre"],
-  kamera: { mod: "3d", hedef: [0, 1.25, 5], uzaklik: 4, yon: [0.6, 0.25, 1], tel: { uzaklik: 6.6 } },
+  kamera: { mod: "3d", hedef: [0, 1.25, 5], uzaklik: 4, yon: [0.6, 0.25, 1], tel: { uzaklik: 7.6 } },
   gir(durum, modeller, alan) {
     oturumAc();
     const VARSAYILAN = 0.03; // 800 d/d'de bir zaman ≈1,25 sn, tam çevrim ≈5 sn
@@ -271,7 +278,7 @@ const turbo = temel({
   rontgen: 0.9,
   vurgu: ["Turbo türbini", "Turbo kompresörü", "Ara soğutucu", "Emme manifoldu", "Egzoz manifoldu", "Egzoz hattı"],
   kontroller: ["gaz"],
-  kamera: { mod: "3d", hedef: [1.25, 0.75, 0], uzaklik: 3.4, yon: [-0.25, 0.85, 0.75], tel: { uzaklik: 5.2 } },
+  kamera: { mod: "3d", hedef: [1.15, 0.75, 0], uzaklik: 4, yon: [-0.25, 0.85, 0.75], tel: { uzaklik: 6.4 } },
   gir(durum, modeller, alan, { ses } = {}) {
     oturumAc({ ses, gazHedef: 0 });
     durum.gaz = 0;
@@ -344,7 +351,7 @@ const tekerlek = temel({
   dene: "Motor devrini teker devriyle karşılaştır (≈15 kat); sonra 3D görünüme geçip aracı alttan izle.",
   rontgen: 0.85,
   vurgu: ["Volan", "Krank mili", "Debriyaj", "Şanzıman", "Diferansiyel", "Ön aks milleri", "Ön sol teker", "Ön sağ teker"],
-  kamera: { mod: "izometrik", hedef: [0.6, 0.7, 0], uzaklik: 8.5, tel: { uzaklik: 14 } },
+  kamera: { mod: "izometrik", hedef: [0.6, 0.7, 0], uzaklik: 8.5, tel: { uzaklik: 18 } },
   gir(durum, modeller, alan, { kamera, ses } = {}) {
     oturumAc({ kamera, ses, x: 0, v: 0, takipX: this.kamera.hedef[0] });
     if (!alan) return;
@@ -363,7 +370,7 @@ const tekerlek = temel({
     ot.x += ot.v * dt;
     if (ot.x > YOL) ot.x = 0;
     modeller.arac?.ilerle?.(ot.x);
-    for (const ad of ["motor", "yakit", "turbo", "aktarma"]) if (modeller[ad]) modeller[ad].grup.position.x = ot.x;
+    for (const ad of ["motor", "yakit", "turbo", "aktarma"]) if (modeller[ad]) grupX(modeller[ad].grup, ot.x);
     const tekerDd = (ot.v / (2 * Math.PI * 0.33)) * 60;
     durum.devir = Math.max(800, tekerDd * TOPLAM_ORAN);
     durum.gaz = ot.v < VMAX ? 0.6 : 0.25;

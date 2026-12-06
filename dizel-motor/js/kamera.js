@@ -79,7 +79,9 @@ export function kameraKur(renderer, dom, { azHareket = false } = {}) {
     },
     /** Kamerayı bir noktaya uçur. uzaklik = 3D görünümdeki uzaklık; yon verilirse bakış yönü. */
     git(hedef, uzaklik, sure = 1.2, yon) {
-      const s = { hedef: new THREE.Vector3(...hedef), esdeger: uzaklik };
+      // fov hedefi her zaman moda uygun olsun: aynı karede gecis() + git() çağrılınca
+      // git'in yeni uçuşu gecis'in fov hedefini ezmesin.
+      const s = { hedef: new THREE.Vector3(...hedef), esdeger: uzaklik, fov: mod === "izometrik" ? DAR_FOV : FOV };
       if (yon) s.yon = new THREE.Vector3(...yon).normalize();
       else if (mod === "izometrik") s.yon = ISO_YON.clone();
       ucusBaslat(s, sure);

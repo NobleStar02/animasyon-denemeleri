@@ -70,3 +70,47 @@ test("bölüm ayarları: kesit, röntgen, kamera", () => {
   assert.deepEqual(BOLUMLER[3].kontroller.sort(), ["evre", "hiz"]);
   assert.deepEqual(BOLUMLER[4].kontroller, ["devir"]);
 });
+
+const durumYap = () => ({ t: 0, dt: 1 / 30, krankAci: 0, devir: 800, gaz: 0, bolum: 0, bolumT: 0, rontgen: 0, vurgu: new Set(), montaj: 1, montajToplam: 65, hiz: 1, motorCalisiyor: true });
+const modellerYap = () => Object.fromEntries(Object.entries(KAYNAK).map(([ad, m]) => [ad, m.olustur()]));
+
+test("bölüm 6: gruplar aynı ofsetle ilerler, çıkışta özgün konumlarına döner", () => {
+  const m = modellerYap(), d = durumYap();
+  const asil = Object.fromEntries(Object.entries(m).map(([ad, x]) => [ad, x.grup.position.x]));
+  const b = BOLUMLER[6];
+  b.gir(d, m, undefined, {});
+  for (let i = 0; i < 120; i++) { d.t += d.dt; d.bolumT += d.dt; b.guncelle(d, m); }
+  const x = m.arac.grup.position.x;
+  assert.ok(x > 0.5, `araç ilerlemeli: ${x}`);
+  for (const ad of ["motor", "yakit", "turbo", "aktarma"]) assert.ok(Math.abs(m[ad].grup.position.x - (asil[ad] + x)) < 1e-9, ad);
+  assert.ok(d.devir >= 800 && Number.isFinite(d.devir));
+  b.cik(d, m);
+  for (const [ad, v] of Object.entries(asil)) assert.equal(m[ad].grup.position.x, v, ad);
+  assert.deepEqual([d.gaz, d.hiz, d.devir, d.motorCalisiyor, d.montaj], [0, 1, 800, true, 1]);
+});
+
+test("bölüm 1: montaj 0→1 (~9 sn), parça oturdukça klak, çıkışta montaj 1", () => {
+  const m = modellerYap(), d = durumYap();
+  let klak = 0;
+  const b = BOLUMLER[1];
+  b.gir(d, m, undefined, { ses: { klak: () => klak++ } });
+  assert.equal(d.montaj, 0);
+  for (let i = 0; i < 30 * 5; i++) b.guncelle(d, m);
+  assert.ok(d.montaj > 0.3 && d.montaj < 1, `5 sn: ${d.montaj}`);
+  for (let i = 0; i < 30 * 6; i++) b.guncelle(d, m);
+  assert.equal(d.montaj, 1);
+  assert.ok(klak >= 10 && klak <= 60, `klak: ${klak}`);
+  d.montaj = 0.4;
+  b.cik(d, m);
+  assert.equal(d.montaj, 1);
+});
+
+test("bölüm 5: gaz yumuşak yükselir, devir 1500–3800 arasına yaklaşır", () => {
+  const m = modellerYap(), d = durumYap();
+  const b = BOLUMLER[5];
+  b.gir(d, m, undefined, {});
+  for (let i = 0; i < 90; i++) b.guncelle(d, m);
+  assert.ok(Math.abs(d.devir - 1500) < 100, `boşta ${d.devir}`);
+  b.cik(d, m);
+  assert.equal(d.gaz, 0);
+});
