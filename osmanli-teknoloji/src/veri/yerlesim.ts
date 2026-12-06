@@ -7,7 +7,7 @@ export const ADA = 14;
 export const KANAL: Bolge = { x: [6, 10], z: [-14, 14] };
 export const RAY: Bolge = { x: [-14, 6], z: [11, 14] };
 export const TELGRAF_HATTI = { x: [-14, -1] as [number, number], z: -4 };
-export const YOL: Bolge = { x: [5, 6], z: [-14, 10] };
+export const YOL: Bolge = { x: [5, 6], z: [-14, 5.2] }; // köprü ayağından önce biter
 export const GOKYUZU_Y = 6; // bu yükseklikten yukarısı herkese serbest
 
 export const BOLGE: Record<number, Bolge[]> = {

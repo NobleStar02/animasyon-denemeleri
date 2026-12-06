@@ -55,3 +55,10 @@ test("ana bölgeler çakışmaz", () => {
       assert.ok(!kesisir, `${ana[i].n} ile ${ana[j].n} çakışıyor`);
     }
 });
+
+test("final review I-2/I-4: tarih ifadeleri", () => {
+  const m5 = DONEMLER[4].metin;
+  assert.ok(!/1855'te[^.]*demiryolu/.test(m5), "demiryolu 1855'e bağlanmamalı");
+  assert.ok(m5.includes("1856"), "İzmir–Aydın demiryolu 1856 ile anılmalı");
+  assert.ok(DONEMLER[8].metin.includes("ilk Türk astronot"), "ilk Türk astronot denmeli");
+});

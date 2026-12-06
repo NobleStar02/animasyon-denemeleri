@@ -1,6 +1,7 @@
 import { useCurrentFrame, random } from "remotion";
 import { donemBaslangic } from "../veri/zaman";
 import type { Kutu as KutuT } from "../veri/yerlesim";
+import { YOL } from "../veri/yerlesim";
 import { Buyuyen, Kutu, Silindir, Mat, RENK } from "../sahne/ortak";
 import { buyu } from "../sahne/buyume";
 
@@ -23,7 +24,7 @@ export const YERLESIM_9: { ad: string; kutu: KutuT; baslangicGecikme: number }[]
   ...KULELER,
   { ad: "firlatma", kutu: { min: [3.4, 0, 8.8], max: [4.2, 1.4, 9.6] }, baslangicGecikme: 290 },
   { ad: "tunel-agzi", kutu: { min: [6, 0, 11.5], max: [7.5, 2, 13.5] }, baslangicGecikme: 60 },
-  { ad: "yol-araclari", kutu: { min: [5, 0, -14], max: [6, 0.6, 10] }, baslangicGecikme: 20 },
+  { ad: "yol-araclari", kutu: { min: [5, 0, -14], max: [6, 0.6, 5.2] }, baslangicGecikme: 20 },
   { ad: "tren-yolu", kutu: { min: [-14, 0, 12], max: [6, 1, 13] }, baslangicGecikme: 20 },
 ];
 
@@ -67,12 +68,15 @@ const Araba: React.FC<{ renk: string }> = ({ renk }) => (
   </group>
 );
 
+/** Arabaların z aralığı: köprü ayağına (z 5.5) girmeden döner. */
+export const ARABA_Z: [number, number] = [-13.6, 4.8];
+
 const Arabalar: React.FC = () => {
   const f = useCurrentFrame();
   const s = buyu(f, B, 20);
   if (s <= 0.01) return null;
   const t = Math.max(0, f - B - 20);
-  const L = 24; // z -14..10
+  const L = (ARABA_Z[1] - ARABA_Z[0]) / 0.98; // yol boyunca tek tur
   const arabalar = [
     { renk: RENK.beyaz, hiz: 0.11, faz: 0, serit: 5.72, yon: 1 },
     { renk: RENK.kirmizi, hiz: 0.09, faz: 14, serit: 5.28, yon: -1 },
@@ -82,7 +86,7 @@ const Arabalar: React.FC = () => {
     <group scale={[1, s, 1]}>
       {arabalar.map((a, i) => {
         const p = (((t * a.hiz + a.faz) % L) + L) % L;
-        const z = a.yon > 0 ? -13.6 + p * 0.98 : 9.6 - p * 0.98;
+        const z = a.yon > 0 ? ARABA_Z[0] + p * 0.98 : ARABA_Z[1] - p * 0.98;
         return (
           <group key={i} position={[a.serit, 0, z]} rotation={[0, a.yon > 0 ? 0 : Math.PI, 0]}>
             <Araba renk={a.renk} />
@@ -95,8 +99,8 @@ const Arabalar: React.FC = () => {
 
 const YolCizgi: React.FC = () => (
   <Buyuyen baslangic={B} gecikme={20}>
-    <Kutu konum={[5.5, 0, -2]} boyut={[1, 0.04, 24]} renk={RENK.yol} />
-    {Array.from({ length: 12 }, (_, i) => (
+    <Kutu konum={[5.5, 0, (YOL.z[0] + YOL.z[1]) / 2]} boyut={[1, 0.04, YOL.z[1] - YOL.z[0]]} renk={RENK.yol} />
+    {Array.from({ length: 9 }, (_, i) => (
       <Kutu key={i} konum={[5.5, 0.04, -13 + i * 2]} boyut={[0.05, 0.01, 0.8]} renk={RENK.beyaz} />
     ))}
   </Buyuyen>

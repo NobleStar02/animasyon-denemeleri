@@ -45,10 +45,12 @@ const Cubuk: React.FC<{ a: V3; b: V3; kalin?: number; renk?: string }> = ({ a, b
   );
 };
 
+// Ana kablo eğrisi (modül düzeyinde: kimliği sabit kalır, geometri her karede yeniden kurulmaz)
+const cy = (x: number) => 0.95 + (KULE_Y - 0.95) * ((x - 8) / 2.5) ** 2;
+
 const Kopru: React.FC = () => {
   const { o } = bul("asma-koprusu");
   const cz = 6.25;
-  const cy = (x: number) => 0.95 + (KULE_Y - 0.95) * ((x - 8) / 2.5) ** 2;
   const zler = [-0.6, 0.6];
   return (
     <Buyuyen baslangic={B} gecikme={o.baslangicGecikme} konum={[8, 0, cz]}>

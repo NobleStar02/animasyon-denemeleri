@@ -154,13 +154,15 @@ const Araba: React.FC = () => {
   );
 };
 
+// Modül düzeyinde: her karede yeniden tanımlanırsa React tüm yapıları baştan kurar
+const gecikmeOf1 = (ad: string) => YERLESIM_1.find((o) => o.ad === ad)!.baslangicGecikme;
+const B: React.FC<{ ad: string; children: React.ReactNode }> = ({ ad, children }) => (
+  <Buyuyen baslangic={donemBaslangic(1)} gecikme={gecikmeOf1(ad)}>{children}</Buyuyen>
+);
+
 export const Donem1: React.FC = () => {
   const bas = donemBaslangic(1);
   const bit = donemBaslangic(2);
-  const g = (ad: string) => YERLESIM_1.find((o) => o.ad === ad)!.baslangicGecikme;
-  const B: React.FC<{ ad: string; children: React.ReactNode }> = ({ ad, children }) => (
-    <Buyuyen baslangic={bas} gecikme={g(ad)}>{children}</Buyuyen>
-  );
   const evler: [string, number, number][] = [
     ["ev1", 0.8, 0.1], ["ev2", 1.0, -0.12], ["ev3", 0.8, 0.15], ["ev4", 0.9, -0.08],
     ["ev5", 0.8, 0.1], ["ev6", 0.85, 0.2], ["ev7", 1.0, -0.15],

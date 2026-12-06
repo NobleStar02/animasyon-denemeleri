@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useCurrentFrame } from "remotion";
 import * as THREE from "three";
 import { buyu } from "./buyume";
@@ -60,6 +60,7 @@ export const Cati: React.FC<Ortak & { boyut: V3 }> = ({ konum = [0, 0, 0], donme
     sekil.closePath();
     return new THREE.ExtrudeGeometry(sekil, { depth: L, bevelEnabled: false });
   }, [L, h, d]);
+  useEffect(() => () => geo.dispose(), [geo]);
   return (
     <group position={konum} rotation={donme}>
       <mesh geometry={geo} rotation={[0, Math.PI / 2, 0]} position={[-L / 2, 0, 0]} castShadow receiveShadow>

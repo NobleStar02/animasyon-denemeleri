@@ -40,7 +40,7 @@ export const DONEMLER: Donem[] = [
     yil: "1850'ler",
     baslik: "Buhar ve Telgraf",
     metin:
-      "Şirket-i Hayriye vapurları 1851'de Boğaz'da çalışmaya başladı. 1855'te ilk telgraf hattı kuruldu, İzmir–Aydın demiryolunun yapımı başladı.",
+      "Şirket-i Hayriye vapurları 1851'de Boğaz'da çalışmaya başladı. İlk telgraf hattı 1855'te kuruldu. İzmir–Aydın demiryolu için 1856'da imtiyaz verildi.",
   },
   {
     no: 6,
@@ -68,6 +68,6 @@ export const DONEMLER: Donem[] = [
     yil: "2000–2026",
     baslik: "Günümüz",
     metin:
-      "Hızlı tren 2009'da, Marmaray 2013'te hizmete girdi. Yerli elektrikli otomobiller, insansız hava araçları, uydular ve 2024'te uzaya giden ilk astronot.",
+      "Hızlı tren 2009'da, Marmaray 2013'te hizmete girdi. Yerli elektrikli otomobiller, insansız hava araçları, uydular ve 2024'te uzaya giden ilk Türk astronot.",
   },
 ];

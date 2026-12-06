@@ -130,12 +130,14 @@ const Sahi: React.FC = () => {
   );
 };
 
+// Modül düzeyinde: her karede yeniden tanımlanırsa React tüm yapıları baştan kurar
+const gecikmeOf2 = (ad: string) => YERLESIM_2.find((o) => o.ad === ad)!.baslangicGecikme;
+const B: React.FC<{ ad: string; children: React.ReactNode }> = ({ ad, children }) => (
+  <Buyuyen baslangic={donemBaslangic(2)} gecikme={gecikmeOf2(ad)}>{children}</Buyuyen>
+);
+
 export const Donem2: React.FC = () => {
   const bas = donemBaslangic(2);
-  const g = (ad: string) => YERLESIM_2.find((o) => o.ad === ad)!.baslangicGecikme;
-  const B: React.FC<{ ad: string; children: React.ReactNode }> = ({ ad, children }) => (
-    <Buyuyen baslangic={bas} gecikme={g(ad)}>{children}</Buyuyen>
-  );
   const [gx, gz] = mrk(kutuOf("gülle yığını"));
   const yigin: [number, number, number][] = [];
   for (const [x, z] of [[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]]) yigin.push([x, 0.15, z]);
